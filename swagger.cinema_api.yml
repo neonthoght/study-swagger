@@ -1,0 +1,210 @@
+openapi: 3.0.4
+info:
+  title: Swagger Petstore - OpenAPI 3.0
+  description: | 
+    API заказ билетов в кинотеатр
+    
+  termsOfService: https://swagger.io/terms/
+  version: 1.0.0
+servers:
+  # Added by API Auto Mocking Plugin
+  - description: SwaggerHub API Auto Mocking
+    url: https://virtserver.swaggerhub.com/slavshrekcompany/swagger_2/1.0.0
+  - url: https://petstore3.swagger.io/api/v3
+paths:
+  /book/alter/{ticketId}: 
+    patch: 
+      description: "Поменять сеанс"
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/TicketId'
+      requestBody:
+        content: 
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookRequest' 
+      responses:
+        "200": 
+          description: "Возвращает билет с изменённым сеансом"
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/Ticket'
+          
+  /book/{tiketId}: 
+    delete: 
+      description: "Отменить бронирование"
+      parameters:
+        - name: tiketId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/TicketId'
+      responses:
+        "200":
+          description: "Ничего не возвращает, кроме статуса 200"
+          
+          
+            
+        
+  /book:
+    post:
+      description: "Забронировать"
+      requestBody:
+        content: 
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookRequest' 
+      responses:
+        "200":
+          description: "Возвращает список билетов"
+          content:
+            application/json:
+              schema:
+                  $ref: '#/components/schemas/BookResponse' 
+
+  /moviesessions:
+    get:
+      tags:
+        - сеанс
+      description:
+        "Получить список киносеансов"
+      responses:
+        "200":
+          description: 
+            "OK"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MovieSession'
+                  
+  /moviesession/{movieSessionId}:
+    get:
+      tags:
+        - сеанс
+      description:
+        "Получить определённый сеанс"
+      parameters:
+        - name: movieSessionId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/MovieSessionId'
+      responses:
+        "200":
+          description: 
+            "OK"
+          content:
+            application/json:
+              schema: 
+                $ref: '#/components/schemas/MovieSession'
+
+components:
+  schemas:
+    BookId: 
+      type: integer
+      description: "Идентификатор бронирования"
+      example: 5858592
+    
+    BookRequest:
+      type: object
+      properties:
+        customerId:
+          type: integer
+          description: "Идентификатор клиента"
+          example: 12338
+        movieSessionId:
+          type: array
+          items:
+            $ref: '#/components/schemas/MovieSessionId'
+            
+    BookResponse:
+      type: object
+      properties:
+        bookId: 
+          $ref: '#/components/schemas/BookId'
+        tikets: 
+          type: array
+          items: 
+            $ref: '#/components/schemas/TicketId'
+            
+    TicketId:
+      description: "Идентификатор билета"
+      type: integer
+      example: 8485
+      
+    Ticket:
+      type: object
+      properties:
+        ticketId:
+          $ref: '#/components/schemas/TicketId'
+        ticketPrice: 
+          description: "Стоимость билета"
+          type: string
+          example: "450.50 руб."
+        placeInfo:
+          $ref: '#/components/schemas/PlaceInfo'
+            
+    PlaceInfo:
+      type: object 
+      properties:
+        movieSessionId:
+          $ref: '#/components/schemas/MovieSessionId'
+        cinemaHallId:
+          $ref: '#/components/schemas/CinemaHallId'
+        cinemaHallPlaceId:
+          $ref: '#/components/schemas/CinemaHallPlaceId'
+              
+    MovieSessionId:
+      type: integer
+      description: Идентификатор сеанса
+      example: 1255
+      
+    CinemaHallId:
+      type: integer
+      description: Идентификатор зала
+      example: 3
+      
+    CinemaHallPlaceId:
+      type: integer
+      description: Номер места в кинозале, начинается с 0
+      example: 17
+      
+    MovieSession: 
+      type: object
+      properties: 
+        movieSessionId:
+          $ref: '#/components/schemas/MovieSessionId'
+        msStart: 
+          type: string
+          format: date-time
+          example: "2025-01-10T11:25:56.050Z"
+          description: Время начала сеанса
+        msEnd: 
+          type: string
+          format: date-time
+          example: "2025-01-10T13:25:56.020Z"
+          description: Время окончания сеанса
+        filmName:
+          type: string
+          description: Название фильма
+          example: "Зеленый слоник"
+        msConstraint:
+          type: string
+          description: Возрастное ограничение (рейтинговая система MPAA)
+          example: "G (Нет возрастных ограничений)"
+        cinemaHallId:
+          type: integer
+          description: Номер зала
+          example: 5
+        cinemaHallPlaceArr:
+          description: (true - заняно, false - свободно)
+          type: array
+          items:
+            type: boolean
